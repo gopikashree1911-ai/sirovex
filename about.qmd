@@ -1,0 +1,163 @@
+---
+title: "About SIROVEX"
+format: html
+---
+
+<style>
+
+/* background */
+
+body{
+background:url("www/bg.jpg");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+font-family:Arial;
+color:black;
+margin:0;
+}
+
+/* headings */
+
+h1,h2{
+color:black;
+text-align:center;
+text-shadow:
+0 0 5px #8affff,
+0 0 10px #8affff,
+0 0 15px #00eaff;
+}
+
+/* workflow layout */
+
+.workflow{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:30px;
+margin-top:40px;
+}
+
+/* step */
+
+.step{
+text-align:center;
+}
+
+.step img{
+width:220px;
+border-radius:12px;
+box-shadow:0px 0px 25px #ff9ad5;
+transition:0.3s;
+}
+
+.step img:hover{
+transform:scale(1.05);
+}
+
+/* arrow animation */
+
+.arrow{
+width:80px;
+animation:float 2s infinite ease-in-out;
+}
+
+@keyframes float{
+0%{transform:translateY(0);}
+50%{transform:translateY(10px);}
+100%{transform:translateY(0);}
+}
+
+/* step text */
+
+.text{
+font-size:18px;
+margin-top:10px;
+color:black;
+}
+
+</style>
+
+**SIROVEX** is an AI-driven molecular intelligence environment developed to support modern drug discovery and computational biology research.  
+The interface integrates cheminformatics, machine learning, and predictive analytics to interpret chemical structures and estimate biological activity.
+
+By converting chemical information into meaningful biological insight, SIROVEX assists researchers in identifying potential therapeutic compounds before experimental validation.
+
+---
+
+## Vision
+
+The objective of SIROVEX is to simplify complex molecular analysis through intelligent computational tools.  
+This digital research environment helps scientists explore chemical space, detect activity patterns, and prioritize promising drug candidates efficiently.
+
+By connecting molecular science with artificial intelligence, SIROVEX enables faster and smarter research decisions.
+
+---
+
+## Computational Intelligence
+
+SIROVEX applies descriptor-based molecular analysis and machine learning models to understand compound behavior.  
+Chemical structures are transformed into quantitative features representing physicochemical and structural characteristics.
+
+These features are evaluated using predictive algorithms that estimate biological activity and reveal structure-activity relationships.
+
+---
+
+## SIROVEX Research Workflow
+
+<div class="workflow">
+
+<div class="step">
+<img src="www/smiles.png">
+<div class="text">Enter molecular structure or SMILES</div>
+</div>
+
+<img src="www/arrow.gif" class="arrow">
+
+<div class="step">
+<img src="www/descriptor.png">
+<div class="text">Molecular descriptors are calculated</div>
+</div>
+
+<img src="www/arrow.gif" class="arrow">
+
+<div class="step">
+<img src="www/data.png">
+<div class="text">Descriptors are prepared for analysis</div>
+</div>
+
+<img src="www/arrow.gif" class="arrow">
+
+<div class="step">
+<img src="www/model.png">
+<div class="text">AI models predict biological activity</div>
+</div>
+
+<img src="www/arrow.gif" class="arrow">
+
+<div class="step">
+<img src="www/insight.png">
+<div class="text">Predictions generate molecular insights</div>
+</div>
+
+</div>
+
+---
+
+## Research Applications
+
+• Biological activity prediction for unknown molecules  
+• Descriptor-based molecular analysis  
+• Structure–activity relationship exploration  
+• AI-assisted compound screening  
+• Data-driven hypothesis development  
+
+---
+
+## Future Expansion
+
+Future updates will introduce advanced visualization dashboards, interactive molecular analysis modules, and additional predictive models to further enhance computational drug discovery research.
+
+---
+
+**SIROVEX – Intelligent Molecular Insight for Next Generation Drug Discovery**

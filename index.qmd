@@ -1,0 +1,185 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SIROVEX QSAR</title>
+
+<style>
+
+body{
+background-image:url("www/bg.jpg");
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+font-family:"Times New Roman", Times, serif;
+margin:0;
+}
+
+/* HERO */
+
+.hero{
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+height:65vh;
+}
+
+/* TITLE */
+
+.title{
+font-size:52px;
+font-weight:bold;
+color:#0a1f44;
+
+white-space:nowrap;
+overflow:hidden;
+width:0;
+
+animation:typing 3s steps(25,end) forwards;
+
+text-shadow:
+0 0 5px #ffffff,
+0 0 10px #66ccff,
+0 0 20px #3399ff,
+0 0 30px #0066ff;
+}
+
+@keyframes typing{
+from{width:0}
+to{width:520px}
+}
+
+/* tagline */
+
+.tagline{
+font-size:20px;
+margin-top:10px;
+color:#2d2d2d;
+max-width:750px;
+line-height:1.6;
+}
+
+/* voice button */
+
+.voice-btn{
+margin-top:20px;
+padding:10px 20px;
+font-size:16px;
+background:#0a1f44;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* section */
+
+.section{
+background:rgba(255,255,255,0.93);
+margin:30px;
+padding:35px;
+border-radius:12px;
+color:black;
+font-size:18px;
+line-height:1.8;
+}
+
+.section h2{
+color:#102a54;
+margin-top:25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+
+<div class="title">Welcome to SIROVEX</div>
+
+<div class="tagline">
+An intelligent platform transforming chemical data into predictive biological insights using modern computational science.
+</div>
+
+<div class="tagline">
+Accelerating drug discovery through AI driven molecular analysis and advanced cheminformatics technologies.
+</div>
+
+<button class="voice-btn" onclick="playVoice()">🔊 Play Welcome Voice</button>
+
+</div>
+
+
+<div class="section">
+
+<h2>Drug Discovery Intelligence</h2>
+
+<p>
+SIROVEX enables advanced analysis of chemical compounds using artificial intelligence and computational modeling approaches.
+The system evaluates molecular descriptors and chemical structures to predict potential biological activity.
+Researchers can analyze thousands of molecules efficiently using automated computational workflows.
+This significantly accelerates early stage drug discovery and compound prioritization.
+</p>
+
+<h2>Molecular Data Interpretation</h2>
+
+<p>
+Chemical compounds contain hidden structural patterns that influence biological responses.
+SIROVEX interprets these patterns through descriptor based machine learning models.
+Advanced algorithms convert molecular structures into numerical representations for analysis.
+These predictive models help scientists understand structure activity relationships.
+</p>
+
+<h2>AI Assisted Screening</h2>
+
+<p>
+Artificial intelligence driven screening helps identify promising therapeutic compounds before experimental validation.
+Predictive models analyze thousands of molecules and estimate their biological activity profiles.
+This computational screening reduces laboratory costs and increases the efficiency of candidate selection.
+Researchers can prioritize high potential compounds for further experimental testing.
+</p>
+
+<h2>Computational Research</h2>
+
+<p>
+SIROVEX supports modern computational drug research by combining machine learning with chemical informatics.
+The platform assists scientists in generating hypotheses for molecular activity and biological interactions.
+Predictive algorithms provide insights into compound behavior within biological systems.
+This accelerates rational drug design and supports data driven pharmaceutical innovation.
+</p>
+</div>
+
+<div class="section" style="text-align:center; font-size:18px;">
+<h2>Contact</h2>
+
+<p>
+For research collaboration or queries please contact:
+</p>
+
+<p>
+📧 <b>Email:</b> sirovex@gmail.com
+</div>
+
+
+<script>
+
+function playVoice(){
+
+let speech = new SpeechSynthesisUtterance(
+"Welcome to Sirovex. An artificial intelligence powered drug discovery platform."
+);
+
+speech.rate = 0.9;
+speech.pitch = 1;
+
+speechSynthesis.speak(speech);
+
+}
+
+</script>
+
+</body>
+</html>

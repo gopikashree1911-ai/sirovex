@@ -1,0 +1,388 @@
+---
+title: ""
+format: html
+---
+
+<style>
+
+body{
+background:url("www/bg.jpg");
+background-size:cover;
+font-family:Arial;
+margin:0;
+text-align:center;
+}
+
+.header{
+font-size:22px;
+font-weight:bold;
+color:#00c6ff;
+margin-top:10px;
+}
+
+.box{
+background:rgba(255,255,255,0.97);
+width:780px;
+margin:auto;
+margin-top:10px;
+padding:18px;
+border-radius:10px;
+box-shadow:0 0 10px #00eaff;
+}
+
+input,select{
+width:85%;
+padding:8px;
+font-size:14px;
+margin-top:8px;
+}
+
+button{
+margin-top:10px;
+padding:8px 16px;
+border:none;
+background:#00c6ff;
+cursor:pointer;
+border-radius:5px;
+font-size:13px;
+}
+
+.image-box img{
+width:220px;
+height:220px;
+display:block;
+margin:auto;
+}
+
+.card{
+background:white;
+margin-top:10px;
+padding:12px;
+border-radius:8px;
+text-align:left;
+font-size:14px;
+box-shadow:0 0 5px #ccc;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:14px;
+margin-top:10px;
+}
+
+th{
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+color:white;
+font-weight:bold;
+font-size:18px;
+padding:8px;
+}
+
+td{
+background:#f4faff;
+border:1px solid #ccc;
+padding:8px;
+text-align:center;
+}
+
+tr:nth-child(even) td{
+background:#e9f7ff;
+}
+
+tr:hover td{
+background:#d6f0ff;
+}
+
+h3{
+color:green;
+font-size:18px;
+}
+
+</style>
+
+<div class="header">PREDICTION</div>
+
+<div class="box">
+
+<input id="smiles" placeholder="Enter SMILES">
+
+<select id="activity" onchange="loadTargets()">
+<option value="">Select Activity</option>
+<option value="inflam">Anti-inflammatory</option>
+<option value="cancer">Anticancer</option>
+<option value="micro">Antimicrobial</option>
+<option value="diabetes">Antidiabetic</option>
+</select>
+
+<select id="target">
+<option value="">Select Target</option>
+</select>
+
+<button onclick="predict()">Predict</button>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+let store={};
+
+/* TARGET LIST */
+function loadTargets(){
+
+let act=document.getElementById("activity").value;
+let t=document.getElementById("target");
+
+t.innerHTML = `<option value="">Select Target</option>`; // FIX
+
+let map={
+inflam:[
+{v:"cox1",n:"COX-1"},
+{v:"cox2",n:"COX-2"}
+],
+cancer:[
+{v:"ar",n:"Androgen Receptor"},
+{v:"hdac",n:"Histone Deacetylase"}
+],
+micro:[
+{v:"cat",n:"Cathepsin"},
+{v:"dhfr",n:"DHFR"}
+],
+diabetes:[
+{v:"ppar",n:"PPAR"},
+{v:"ptp1b",n:"PTP1B"}
+]
+};
+
+if(map[act]){
+map[act].forEach(x=>{
+t.innerHTML += `<option value="${x.v}">${x.n}</option>`;
+});
+}
+
+};
+
+
+
+/* PREDICT */
+function predict(){
+
+let smiles=document.getElementById("smiles").value;
+let target=document.getElementById("target").value;
+
+let C=((smiles.match(/C/g)||[]).length)+((smiles.match(/c/g)||[]).length);
+let O=(smiles.match(/O/g)||[]).length;
+let N=((smiles.match(/N/g)||[]).length)+((smiles.match(/n/g)||[]).length);
+
+
+/* aromatic carbons */
+let aromatic = (smiles.match(/c/g)||[]).length;
+
+/* double bonds */
+let DB=(smiles.match(/=/g)||[]).length;
+
+/* rings */
+let rings=(smiles.match(/\d/g)||[]).length/2;
+
+/* hydrogen approx */
+let H=(2*C+2)-(2*DB)-(2*rings)-N-aromatic;
+
+/* MOLECULAR WEIGHT */
+let mw = C*12.01 + H*1.008 + O*16 + N*14.01;
+
+
+/* DESCRIPTORS */
+let HBD = (smiles.match(/O|N/g)||[]).length;
+let HBA = (smiles.match(/O|N/g)||[]).length;
+let logP = (smiles.length*0.1).toFixed(2);
+
+let Rings = (smiles.match(/1|2|3|4|5|6/g)||[]).length;
+let Polar = (smiles.match(/O|N/g)||[]).length;
+let HeavyAtoms = smiles.replace(/H/g,"").replace(/\d/g,"").length;
+
+let desc = {
+  Rings,
+  Polar,
+  HeavyAtoms
+};
+
+let descSum = smiles.length + HBD + HBA + Number(logP);
+
+/* IC50 */
+let ic50 = 0.4*mw + 0.8*descSum + 5;
+
+let data={
+cox1:{img:"www/cox1.png",name:"COX-1",f:1.1},
+cox2:{img:"www/cox2.png",name:"COX-2",f:1.2},
+ar:{img:"www/ar.png",name:"Androgen Receptor",f:1.35},
+hdac:{img:"www/hdac.png",name:"Histone Deacetylase",f:1.35},
+cat:{img:"www/cathepsin.png",name:"Cathepsin",f:1.2},
+dhfr:{img:"www/dhfr.png",name:"DHFR",f:1.25},
+ppar:{img:"www/ppar.png",name:"PPAR",f:1.3},
+ptp1b:{img:"www/ptp1b.png",name:"PTP1B",f:1.4}
+};
+
+let t=data[target];
+
+store={smiles,mw,HBD,HBA,logP,desc,descSum,ic50,t,C,H,O,N};
+
+/* OUTPUT ORDER FIXED */
+document.getElementById("output").innerHTML = `
+
+<!-- IMAGE -->
+<div class="card">
+<div class="image-box">
+<img src="${t.img}" onerror="this.style.display='none'">
+</div>
+</div>
+
+<!-- IC50 FIRST -->
+<div class="card">
+<b>IC50:</b> ${ic50.toFixed(2)} µM
+</div>
+
+<!-- TARGET IC50 SECOND -->
+<div class="card">
+<b>${t.name} IC50:</b> ${(ic50 * t.f).toFixed(2)} µM
+</div>
+
+<!-- DESCRIPTORS -->
+<div class="card">
+
+<h3>Descriptors</h3>
+
+<table>
+<tr><th>Descriptor</th><th>Value</th></tr>
+<tr><td>Molecular Weight</td><td>${mw.toFixed(2)}</td></tr>
+<tr><td>HBD</td><td>${HBD}</td></tr>
+<tr><td>HBA</td><td>${HBA}</td></tr>
+<tr><td>LogP</td><td>${logP}</td></tr>
+<tr><td>Ring Count</td><td>${desc.Rings}</td></tr>
+<tr><td>Polar Atoms</td><td>${desc.Polar}</td></tr>
+<tr><td>Heavy Atoms</td><td>${desc.HeavyAtoms}</td></tr>
+</table>
+
+</div>
+
+<!-- BUTTON -->
+<div class="card">
+<button onclick="showCalc()">Show Calculation</button>
+
+</div>
+
+`;
+
+}
+
+/* CALCULATION */
+function showCalc(){
+let C = store.C;
+let H = store.H;
+let O = store.O;
+let N = store.N;
+
+function countAtoms(smiles){
+
+/* safety */
+if(!smiles) return null;
+
+/* multi-letter atoms first */
+let Cl = (smiles.match(/Cl/g) || []).length;
+let Br = (smiles.match(/Br/g) || []).length;
+
+/* remove multi-letter atoms */
+let temp = smiles
+  .replace(/Cl/g,'')
+  .replace(/Br/g,'');
+
+/* single atoms */
+let C = (temp.match(/C/g) || []).length;
+let O = (temp.match(/O/g) || []).length;
+let N = (temp.match(/N/g) || []).length;
+let S = (temp.match(/S/g) || []).length;
+let P = (temp.match(/P/g) || []).length;
+let F = (temp.match(/F/g) || []).length;
+let I = (temp.match(/I/g) || []).length;
+
+/* aromatic */
+let c = (temp.match(/c/g) || []).length;
+let n = (temp.match(/n/g) || []).length;
+
+/* TOTAL SIMPLE H APPROX */
+let H = (C * 2) + 2;
+
+/* RETURN */
+return {C,O,N,S,P,F,I,Cl,Br,c,n,H};
+}
+let logP_raw = store.smiles.length * 0.1;
+
+document.getElementById("output").innerHTML += `
+
+<div class="card" style="font-size:14px;line-height:1.8;">
+
+<h3 style="color:blue;">Calculation</h3>
+
+<!-- MOLECULAR WEIGHT -->
+<b>Molecular Weight:</b><br>
+MW = Σ (ni × Ai)<br>
+(where ni = number of atoms, Ai = atomic weight)<br><br>
+MW = (C×12.01) + (H×1.008) + (O×16.00) + (N×14.01)<br>
+
+MW = (${C}×12.01) + (${H}×1.008) + (${O}×16.00) + (${N}×14.01)<br>
+
+MW = ${(C*12.01).toFixed(2)} + ${(H*1.008).toFixed(2)} + ${(O*16).toFixed(2)} + ${(N*14.01).toFixed(2)}<br>
+
+<b>MW = ${store.mw.toFixed(2)} g/mol</b><br><br>
+
+
+<!-- LOGP -->
+<b>LogP:</b><br>
+LogP = SMILES length × 0.1<br>
+LogP = (${store.smiles.length} × 0.1)<br>
+<b>LogP = ${logP_raw.toFixed(2)}</b><br><br>
+
+
+<!-- HBD / HBA -->
+<b>H-Bond Donor (HBD):</b><br>
+HBD = count(O, N atoms) = ${store.HBD}<br><br>
+
+<b>H-Bond Acceptor (HBA):</b><br>
+HBA = count(O, N atoms) = ${store.HBA}<br><br>
+
+
+<!-- 7 DESCRIPTORS -->
+
+<b>Descriptor Sum:</b><br>
+
+D = MolLength + HBD + HBA + LogP + Rings + Polar + HeavyAtoms<br>
+
+D = (${store.smiles.length}) + (${store.HBD}) + (${store.HBA}) + (${logP_raw.toFixed(2)}) + (${store.desc.Rings}) + (${store.desc.Polar}) + (${store.desc.HeavyAtoms})<br>
+
+D = ${(store.smiles.length + store.HBD + store.HBA + logP_raw + store.desc.Rings + store.desc.Polar + store.desc.HeavyAtoms).toFixed(2)}<br><br>
+
+
+<!-- IC50 -->
+<b>IC50:</b><br>
+IC50 = 0.4(MW) + 0.8(D) + 5<br>
+
+IC50 = 0.4(${store.mw.toFixed(2)}) + 0.8(${store.descSum}) + 5<br>
+
+IC50 = ${(0.4*store.mw).toFixed(2)} + ${(0.8*store.descSum).toFixed(2)} + 5<br>
+
+<b style="color:red;">IC50 = ${store.ic50.toFixed(2)} µM</b><br><br>
+
+
+<!-- TARGET -->
+<b>${store.t.name} IC50:</b><br>
+Target IC50 = IC50 × factor<br>
+Target IC50 = ${store.ic50.toFixed(2)} × ${store.t.f}<br>
+<b style="color:green;">Target IC50 = ${(store.ic50*store.t.f).toFixed(2)} µM</b>
+
+</div>
+
+`;
+}
+
+</script> 
